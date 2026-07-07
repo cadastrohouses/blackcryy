@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HOUSE BLACK CRY</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- fundo decorativo -->
+  <div class="bg-orbs" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+  </div>
+
+  <!-- ===================== LOADING SCREEN ===================== -->
+  <div id="loading-screen">
+    <div class="loading-box">
+      <h1 class="logo-glow">HOUSE <span>BLACK</span> CRY</h1>
+      <p id="loading-text">conectando à House Black Cry...</p>
+      <div class="spinner"></div>
+    </div>
+  </div>
+
+  <!-- ===================== CRIAR PERSONAGEM (primeira visita) ===================== -->
+  <div id="nickname-screen" class="hidden">
+    <div class="login-box glass">
+      <h1 class="logo-glow">HOUSE <span>BLACK</span> CRY</h1>
+      <p class="subtitle">Escolha um apelido e um avatar para entrar na House. Você pode mudar tudo depois, no seu Perfil.</p>
+      <form id="form-nickname">
+        <input type="text" id="nick-input" placeholder="Seu apelido" maxlength="24" required autofocus />
+        <textarea id="nick-bio" placeholder="Bio curta (opcional)" rows="2" maxlength="140"></textarea>
+
+        <label class="avatar-picker-label">Escolha seu avatar</label>
+        <div class="avatar-filter" id="nick-avatar-filter">
+          <button type="button" class="avatar-filter-btn active" data-gender="all">Todos</button>
+          <button type="button" class="avatar-filter-btn" data-gender="f">Feminino</button>
+          <button type="button" class="avatar-filter-btn" data-gender="m">Masculino</button>
+        </div>
+        <div id="nick-avatar-grid" class="avatar-grid"></div>
+
+        <button type="submit" class="btn-primary">
+          <span class="btn-label">Entrar na House</span>
+          <span class="btn-spinner hidden"></span>
+        </button>
+      </form>
+      <p id="nickname-feedback" class="feedback"></p>
+    </div>
+  </div>
+
+  <!-- ===================== ERROR FALLBACK ===================== -->
+  <div id="error-screen" class="hidden">
+    <div class="error-box">
+      <h2>⚠️ Não foi possível conectar</h2>
+      <p id="error-text">Erro desconhecido.</p>
+      <button id="retry-btn">Tentar novamente</button>
+    </div>
+  </div>
+
+  <!-- ===================== APP PRINCIPAL ===================== -->
+  <div id="app" class="hidden">
+
+    <header class="app-header">
+      <h1 class="logo-glow small">HOUSE <span>BLACK</span> CRY</h1>
+      <div class="header-right">
+        <span id="online-indicator" class="online-dot" title="Conectado"></span>
+        <span class="online-label">online</span>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="perfil">☾ Perfil</button>
+      <button class="tab-btn" data-tab="chat">✉ Chat</button>
+      <button class="tab-btn" data-tab="jardim">🌱 Jardim</button>
+      <button class="tab-btn" data-tab="ranking">🏆 Ranking</button>
+      <button class="tab-btn" data-tab="loja">🐾 Loja</button>
+      <button class="tab-btn" data-tab="vip">👑 VIP</button>
+    </nav>
+
+    <main>
+
+      <!-- ---------- PERFIL ---------- -->
+      <section id="tab-perfil" class="tab-content active glass">
+        <h2>Meu Perfil</h2>
+
+        <div class="profile-hero" id="p-hero">
+          <div class="profile-banner" id="p-banner">
+            <img id="p-banner-gif" class="banner-gif hidden" src="" alt="" />
+            <div class="banner-fallback"></div>
+          </div>
+          <div class="perfil-card">
+            <div class="avatar-wrap" id="p-avatar-wrap">
+              <img id="p-avatar" src="" alt="avatar" />
+              <span id="p-rank-badge" class="rank-badge">E</span>
+            </div>
+            <div class="perfil-info">
+              <div class="perfil-name-row">
+                <h3 class="perfil-nome"><span id="p-nome" class="user-name">—</span></h3>
+                <span id="p-level" class="level-tag">Nível 1</span>
+                <span id="p-vip-badge" class="vip-badge hidden" title="Membro VIP">👑 VIP</span>
+              </div>
+              <p class="perfil-bio" id="p-bio-display">—</p>
+              <div class="perfil-music" id="p-music-row">
+                <span class="music-text">🎵 <span id="p-music-text">Nenhuma música definida</span></span>
+                <a id="p-music-link" class="btn-listen hidden" href="#" target="_blank" rel="noopener noreferrer">▶ Ouvir Música</a>
+              </div>
+              <div class="equip-badges" id="p-equip-badges"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="perfil-stats" id="perfil-stats">
+          <div class="stat-chip">
+            <span class="stat-value" id="p-total-msgs">0</span>
+            <span class="stat-label">mensagens</span>
+          </div>
+          <div class="stat-chip">
+            <span class="stat-value" id="p-since">—</span>
+            <span class="stat-label">na House</span>
+          </div>
+          <div class="stat-chip">
+            <span class="stat-value" id="p-xp-total">0</span>
+            <span class="stat-label">XP total</span>
+          </div>
+          <div class="stat-chip">
+            <span class="stat-value" id="p-garden-level">1</span>
+            <span class="stat-label">nível do jardim</span>
+          </div>
+          <div class="stat-chip">
+            <span class="stat-value" id="p-plants-discovered">0</span>
+            <span class="stat-label">plantas descobertas</span>
+          </div>
+          <div class="stat-chip">
+            <span class="stat-value" id="p-vip-status">Não VIP</span>
+            <span class="stat-label">status VIP</span>
+          </div>
+        </div>
+
+        <div class="xp-block">
+          <div class="xp-labels">
+            <span>XP: <strong id="p-xp">0</strong></span>
+            <span id="p-xp-next">próximo rank em —</span>
+          </div>
+          <div class="xp-bar-track">
+            <div id="p-xp-bar" class="xp-bar-fill"></div>
+          </div>
+        </div>
+
+        <!-- CHECK-IN DIÁRIO -->
+        <div class="checkin-block">
+          <h3>Como você se sente hoje?</h3>
+          <p class="subtitle small">Faça check-in uma vez por dia e ganhe XP.</p>
+          <div class="mood-grid" id="mood-grid">
+            <button type="button" class="mood-btn" data-mood="feliz">😄<span>Feliz</span></button>
+            <button type="button" class="mood-btn" data-mood="calmo">😌<span>Calmo</span></button>
+            <button type="button" class="mood-btn" data-mood="triste">😢<span>Triste</span></button>
+            <button type="button" class="mood-btn" data-mood="ansioso">😰<span>Ansioso</span></button>
+            <button type="button" class="mood-btn" data-mood="determinado">🔥<span>Determinado</span></button>
+            <button type="button" class="mood-btn" data-mood="sombrio">🖤<span>Sombrio</span></button>
+          </div>
+          <p id="checkin-feedback" class="feedback"></p>
+        </div>
+
+        <div class="achievements-block">
+          <h3>Conquistas</h3>
+          <div id="p-achievements" class="achievements-grid"></div>
+        </div>
+
+        <form id="form-perfil">
+          <label>Apelido</label>
+          <input type="text" id="p-edit-apelido" placeholder="Apelido" maxlength="24" />
+
+          <label>Bio</label>
+          <textarea id="p-edit-bio" rows="3" placeholder="Bio" maxlength="140"></textarea>
+
+          <div id="p-gif-vip-block" class="hidden">
+            <label>🎞️ GIF do Perfil <span class="vip-badge vip-badge-inline">👑 VIP</span></label>
+            <p class="subtitle small">Cole a URL de um GIF para usar como banner animado. Deixe vazio para remover.</p>
+            <div class="gif-input-row">
+              <input type="url" id="p-edit-gif" placeholder="https://exemplo.com/seu-gif.gif" maxlength="500" />
+              <button type="button" id="p-remove-gif-btn" class="btn-secondary small">Remover</button>
+            </div>
+
+            <div class="banner-position-controls" id="p-banner-position-controls">
+              <p class="subtitle small">Escolha qual parte do GIF/imagem aparece no banner.</p>
+              <div class="banner-slider-row">
+                <label for="p-edit-gif-x">Posição horizontal do banner</label>
+                <span class="banner-slider-value" id="p-edit-gif-x-value">50%</span>
+              </div>
+              <input type="range" id="p-edit-gif-x" min="0" max="100" value="50" step="1" />
+
+              <div class="banner-slider-row">
+                <label for="p-edit-gif-y">Posição vertical do banner</label>
+                <span class="banner-slider-value" id="p-edit-gif-y-value">50%</span>
+              </div>
+              <input type="range" id="p-edit-gif-y" min="0" max="100" value="50" step="1" />
+            </div>
+          </div>
+
+          <div id="p-gif-locked-block" class="vip-locked-box">
+            <span class="vip-locked-icon">🔒</span>
+            <div>
+              <strong>Banner GIF exclusivo VIP</strong>
+              <p class="subtitle small">Torne-se VIP para desbloquear um banner GIF animado e personalizável na aba 👑 VIP.</p>
+            </div>
+          </div>
+
+          <label>🎵 Música Favorita</label>
+          <p class="subtitle small">Link do Spotify, do YouTube, ou apenas o nome da música.</p>
+          <input type="text" id="p-edit-music" placeholder="Ex: Blue Bird - Ikimono Gakari, ou um link" maxlength="200" />
+
+          <label>Avatar</label>
+          <div class="avatar-filter" id="p-edit-avatar-filter">
+            <button type="button" class="avatar-filter-btn active" data-gender="all">Todos</button>
+            <button type="button" class="avatar-filter-btn" data-gender="f">Feminino</button>
+            <button type="button" class="avatar-filter-btn" data-gender="m">Masculino</button>
+          </div>
+          <div id="p-edit-avatar-grid" class="avatar-grid"></div>
+
+          <button type="submit" class="btn-primary">
+            <span class="btn-label">Atualizar Perfil</span>
+            <span class="btn-spinner hidden"></span>
+          </button>
+        </form>
+        <p id="perfil-feedback" class="feedback"></p>
+      </section>
+
+      <!-- ---------- CHAT ---------- -->
+      <section id="tab-chat" class="tab-content glass">
+        <h2>Chat</h2>
+        <p class="subtitle small">Cada mensagem enviada dá XP para você.</p>
+
+        <div class="chat-channel-switch" id="chat-channel-switch">
+          <button type="button" class="chat-channel-btn active" data-channel="public">✉ Global</button>
+          <button type="button" class="chat-channel-btn" data-channel="vip">👑 VIP <span class="chat-lock-icon" id="chat-vip-lock-icon">🔒</span></button>
+        </div>
+
+        <!-- Canal Público -->
+        <div class="chat-channel-panel active" id="chat-panel-public">
+          <div id="chat-messages"></div>
+          <div id="chat-reply-preview" class="reply-preview hidden">
+            <div class="reply-preview-text">
+              Respondendo a <strong id="reply-preview-name"></strong>: <span id="reply-preview-snippet"></span>
+            </div>
+            <button type="button" id="reply-preview-cancel" title="Cancelar resposta">✕</button>
+          </div>
+          <form id="form-chat">
+            <input type="text" id="chat-input" placeholder="Escreva algo para a House..." maxlength="300" autocomplete="off" />
+            <button type="submit" class="btn-primary small">Enviar</button>
+          </form>
+          <p id="chat-feedback" class="feedback"></p>
+        </div>
+
+        <!-- Canal VIP -->
+        <div class="chat-channel-panel" id="chat-panel-vip">
+          <div id="chat-vip-locked" class="vip-locked-box">
+            <span class="vip-locked-icon">🔒</span>
+            <div>
+              <strong>Canal exclusivo para membros VIP</strong>
+              <p class="subtitle small">Torne-se VIP para conversar em um espaço reservado com o resto da elite da House.</p>
+            </div>
+          </div>
+          <div id="chat-vip-content" class="hidden">
+            <div id="chat-vip-messages"></div>
+            <div id="chat-vip-reply-preview" class="reply-preview hidden">
+              <div class="reply-preview-text">
+                Respondendo a <strong id="chat-vip-reply-preview-name"></strong>: <span id="chat-vip-reply-preview-snippet"></span>
+              </div>
+              <button type="button" id="chat-vip-reply-preview-cancel" title="Cancelar resposta">✕</button>
+            </div>
+            <form id="form-chat-vip">
+              <input type="text" id="chat-vip-input" placeholder="Escreva algo para a elite da House..." maxlength="300" autocomplete="off" />
+              <button type="submit" class="btn-primary small">Enviar</button>
+            </form>
+            <p id="chat-vip-feedback" class="feedback"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- BLACK GARDEN (JARDIM) ---------- -->
+      <section id="tab-jardim" class="tab-content glass">
+        <h2>🌱 Black Garden</h2>
+        <p class="subtitle small">Plante sementes com XP, cuide delas e colha para ganhar ainda mais XP. As plantas crescem mesmo enquanto você está offline.</p>
+
+        <div class="garden-stats-row" id="garden-stats-row">
+          <div class="stat-chip">
+            <span class="stat-value" id="garden-level-value">1</span>
+            <span class="stat-label">nível do jardim</span>
+          </div>
+          <div class="stat-chip">
+            <span class="stat-value" id="garden-slots-value">0/6</span>
+            <span class="stat-label">canteiros usados</span>
+          </div>
+          <div class="stat-chip">
+            <span class="stat-value" id="garden-discovered-value">0</span>
+            <span class="stat-label">espécies descobertas</span>
+          </div>
+        </div>
+
+        <h3>Meu Jardim</h3>
+        <div id="garden-plots" class="garden-plots"></div>
+        <p id="garden-feedback" class="feedback"></p>
+
+        <h3>Sementes</h3>
+        <p class="subtitle small">Compre sementes com seu XP para plantar no jardim.</p>
+        <div id="seeds-grid" class="seeds-grid"></div>
+      </section>
+
+      <!-- ---------- RANKING ---------- -->
+      <section id="tab-ranking" class="tab-content glass">
+        <h2>Ranking da House</h2>
+        <p class="subtitle small">Os membros com mais XP da House Black Cry. Clique em alguém para ver o perfil.</p>
+        <div id="ranking-list"></div>
+        <p id="ranking-feedback" class="feedback"></p>
+      </section>
+
+      <!-- ---------- LOJA (pets e auras) ---------- -->
+      <section id="tab-loja" class="tab-content glass">
+        <h2>Loja da House</h2>
+        <p class="subtitle small">Compre pets com XP para ganhar bônus automático, e equipe auras visuais gratuitas.</p>
+
+        <h3>Pets</h3>
+        <p class="subtitle small">Cada pet equipado aumenta o XP ganho em mensagens e check-ins.</p>
+        <div id="pets-grid" class="pets-grid"></div>
+
+        <h3>Auras</h3>
+        <p class="subtitle small">Efeitos visuais ao redor do seu avatar. Puramente decorativo, sem custo.</p>
+        <div id="auras-grid" class="auras-grid"></div>
+
+        <p id="loja-feedback" class="feedback"></p>
+      </section>
+
+
+      <!-- ---------- VIP ---------- -->
+      <section id="tab-vip" class="tab-content glass">
+        <h2>👑 VIP HOUSE</h2>
+        <p class="subtitle small">Torne-se parte da elite da House Black Cry.</p>
+
+        <!-- Banner de oferta com contador -->
+        <div class="vip-promo-banner">
+          <div class="vip-promo-shine" aria-hidden="true"></div>
+          <div class="vip-promo-title">🔥 OFERTA DE LANÇAMENTO</div>
+          <div class="vip-promo-sub">Termina em:</div>
+          <div class="vip-countdown" id="vip-countdown" aria-live="polite">
+            <div class="vip-cd-chip"><span id="vip-cd-h">24</span><small>h</small></div>
+            <div class="vip-cd-sep">:</div>
+            <div class="vip-cd-chip"><span id="vip-cd-m">00</span><small>min</small></div>
+            <div class="vip-cd-sep">:</div>
+            <div class="vip-cd-chip"><span id="vip-cd-s">00</span><small>seg</small></div>
+          </div>
+        </div>
+
+        <div class="vip-card vip-card-premium">
+          <span class="vip-ribbon vip-ribbon-popular">⭐ MAIS POPULAR</span>
+          <span class="vip-ribbon vip-ribbon-offer">🏷️ OFERTA</span>
+
+          <div class="vip-crown">👑</div>
+          <h3 class="vip-title">VIP HOUSE</h3>
+          <p class="vip-tagline">Um selo dourado, um destaque permanente, um lugar à parte.</p>
+
+          <div class="vip-price-block">
+            <div class="vip-price-old-row">
+              <span class="vip-price-old">De <s>R$ 19,90</s></span>
+              <span class="vip-discount-badge">−75%</span>
+            </div>
+            <div class="vip-price">
+              <span class="vip-price-currency">R$</span>
+              <span class="vip-price-value">5,00</span>
+              <span class="vip-price-period">/ mês</span>
+            </div>
+            <p class="vip-save">Economize 75% no lançamento</p>
+          </div>
+
+          <ul class="vip-benefits">
+            <li>👑 <span>Badge <strong>VIP</strong> exclusivo</span></li>
+            <li>✨ <span>Perfil destacado com brilho</span></li>
+            <li>🎨 <span>Personalizações exclusivas</span></li>
+            <li>🏆 <span>Destaque nos rankings</span></li>
+            <li>⭐ <span>Nome diferenciado dourado</span></li>
+            <li>💎 <span>Benefícios futuros garantidos</span></li>
+          </ul>
+
+          <button type="button" id="vip-buy-btn" class="btn-primary vip-buy vip-buy-pulse">
+            💎 QUERO SER VIP
+          </button>
+          <p class="vip-small-note">Ao clicar, entre em contato com a administração.</p>
+          <p id="vip-feedback" class="feedback"></p>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ===================== MODAL DE PERFIL DE MEMBRO ===================== -->
+  <div id="profile-modal" class="modal-overlay hidden">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-nome">
+      <button type="button" id="modal-close" class="modal-close-btn" aria-label="Fechar">✕</button>
+
+      <div class="modal-banner" id="modal-banner">
+        <div class="modal-banner-media">
+          <img id="modal-banner-gif" class="banner-gif hidden" src="" alt="" />
+        </div>
+        <div class="modal-avatar-wrap" id="modal-avatar-wrap">
+          <img id="modal-avatar" src="" alt="avatar" />
+          <span id="modal-rank-badge" class="rank-badge">E</span>
+        </div>
+      </div>
+
+      <div class="modal-content">
+        <div class="modal-name-row">
+          <h3 id="modal-nome" class="modal-nome user-name">—</h3>
+          <span id="modal-level-tag" class="level-tag">Nível 1</span>
+          <span id="modal-vip-badge" class="vip-badge hidden" title="Membro VIP">👑 VIP</span>
+        </div>
+        <p id="modal-bio" class="modal-bio">—</p>
+
+        <div class="modal-music" id="modal-music-row">
+          <span class="music-text">🎵 <span id="modal-music-text">Nenhuma música definida</span></span>
+          <a id="modal-music-link" class="btn-listen hidden" href="#" target="_blank" rel="noopener noreferrer">▶ Ouvir Música</a>
+        </div>
+
+        <div class="modal-equip-row" id="modal-equip-row"></div>
+
+        <div class="modal-stats-grid">
+          <div class="modal-stat">
+            <span class="modal-stat-value" id="modal-xp">0</span>
+            <span class="modal-stat-label">XP</span>
+          </div>
+          <div class="modal-stat">
+            <span class="modal-stat-value" id="modal-level">1</span>
+            <span class="modal-stat-label">Nível</span>
+          </div>
+          <div class="modal-stat">
+            <span class="modal-stat-value" id="modal-messages">0</span>
+            <span class="modal-stat-label">Mensagens</span>
+          </div>
+          <div class="modal-stat">
+            <span class="modal-stat-value" id="modal-joined">—</span>
+            <span class="modal-stat-label">Na House desde</span>
+          </div>
+        </div>
+
+        <h4 class="modal-section-title">Conquistas</h4>
+        <div id="modal-achievements" class="achievements-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+// ============================================================
+// REGRAS DE SEGURANÇA RECOMENDADAS — HOUSE BLACK CRY
+// ============================================================
+// Cole isto em: console.firebase.google.com > Firestore Database
+// > Regras. Isto é OBRIGATÓRIO para o canal VIP ser realmente
+// protegido — sem isso, o bloqueio no app.js é só uma proteção
+// de interface, e qualquer pessoa com conhecimento técnico
+// poderia ler/escrever em "messagesVip" direto pela API.
+//
+// O app já evita CHAMAR o Firestore para não-VIP (não assina a
+// coleção messagesVip se o usuário não é VIP), mas a garantia
+// de verdade tem que vir das regras abaixo.
+// ============================================================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- USERS ----------
+    match /users/{userId} {
+      // Qualquer pessoa logada (login anônimo já conta) pode ler
+      // perfis, para ranking e modal de perfil funcionarem.
+      allow read: if request.auth != null;
+
+      // Só o dono do documento pode escrever no próprio perfil.
+      // Isso já protege XP, vip, garden, etc contra edição de terceiros
+      // (mas não impede o próprio usuário de tentar se auto-promover a
+      // VIP ou dar XP a si mesmo direto pela API — para isso, o campo
+      // "vip" e ajustes administrativos devem ser feitos só pelo
+      // Firebase Admin SDK / console, nunca liberados ao client).
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // ---------- CHAT GLOBAL ----------
+    match /messages/{messageId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+      allow delete: if request.auth != null && resource.data.userId == request.auth.uid;
+      allow update: if false;
+    }
+
+    // ---------- CHAT VIP ----------
+    // Só quem tem vip:true no próprio documento de usuário pode
+    // ler ou escrever nesta coleção. Isso é o que de fato impede
+    // um usuário comum de ver/enviar mensagens VIP, mesmo burlando
+    // o app.js.
+    match /messagesVip/{messageId} {
+      allow read: if request.auth != null
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.vip == true;
+
+      allow create: if request.auth != null
+        && request.resource.data.userId == request.auth.uid
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.vip == true;
+
+      allow delete: if request.auth != null && resource.data.userId == request.auth.uid;
+      allow update: if false;
+    }
+  }
+}
+
+// ------------------------------------------------------------
+// NOTA sobre o campo "vip": como o app não tem integração de
+// pagamento, o campo é ativado manualmente pelo administrador
+// direto no console do Firestore (users/{uid} > vip: true).
+// As regras acima impedem que o próprio usuário mude esse campo
+// sozinho? NÃO IMPEDEM, porque "allow write" no /users/{userId}
+// libera qualquer campo para o dono do documento. Se quiser travar
+// isso de verdade, troque a regra de /users/{userId} por uma que
+// valide campo a campo, por exemplo:
+//
+//   allow update: if request.auth != null && request.auth.uid == userId
+//     && request.resource.data.vip == resource.data.vip; // não deixa mudar vip
+//
+// Isso é opcional, mas recomendado antes de divulgar o site
+// publicamente.
+// ------------------------------------------------------------
